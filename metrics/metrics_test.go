@@ -31,6 +31,7 @@ func TestJaccard(t *testing.T) {
 	j := metrics.NewJaccard()
 	require.Equal(t, "1.00", sf(j.Compare("", "")))
 	require.Equal(t, "0.00", sf(j.Compare("a", "b")))
+	require.Equal(t, "1.00", sf(j.Compare("a", "a")))
 	require.Equal(t, "1.00", sf(j.Compare("ab\u2019c", "ab\u2019c")))
 	require.Equal(t, "0.50", sf(j.Compare("ab\u2019d", "ab\u2019c")))
 	require.Equal(t, "0.20", sf(j.Compare("ab\u2018c", "ab\u2019c")))
@@ -40,6 +41,8 @@ func TestJaccard(t *testing.T) {
 	j.CaseSensitive = false
 	j.NgramSize = 3
 	require.Equal(t, "0.33", sf(j.Compare("NIGHT", "alright")))
+	require.Equal(t, "1.00", sf(j.Compare("no", "NO")))
+	require.Equal(t, "0.00", sf(j.Compare("no", "on")))
 }
 
 func TestJaro(t *testing.T) {
@@ -96,6 +99,8 @@ func TestOperlapCoefficient(t *testing.T) {
 	o := metrics.NewOverlapCoefficient()
 	require.Equal(t, "1.00", sf(o.Compare("", "")))
 	require.Equal(t, "0.75", sf(o.Compare("night", "alright")))
+	require.Equal(t, "1.00", sf(o.Compare("a", "a")))
+	require.Equal(t, "0.00", sf(o.Compare("a", "b")))
 	require.Equal(t, "0.00", sf(o.Compare("aa", "")))
 	require.Equal(t, "0.00", sf(o.Compare("bb", "")))
 	require.Equal(t, "1.00", sf(o.Compare("ab\u2019c", "ab\u2019c")))
@@ -108,6 +113,8 @@ func TestOperlapCoefficient(t *testing.T) {
 	require.Equal(t, "1.00", sf(o.Compare("aa", "AAAA")))
 	o.NgramSize = 3
 	require.Equal(t, "0.67", sf(o.Compare("night", "alright")))
+	require.Equal(t, "1.00", sf(o.Compare("no", "NO")))
+	require.Equal(t, "0.00", sf(o.Compare("no", "on")))
 }
 
 func TestSmithWatermanGotoh(t *testing.T) {
@@ -134,6 +141,7 @@ func TestSorensenDice(t *testing.T) {
 	s := metrics.NewSorensenDice()
 	require.Equal(t, "1.00", sf(s.Compare("", "")))
 	require.Equal(t, "0.00", sf(s.Compare("a", "b")))
+	require.Equal(t, "1.00", sf(s.Compare("a", "a")))
 	require.Equal(t, "0.60", sf(s.Compare("night", "alright")))
 	require.Equal(t, "1.00", sf(s.Compare("ab\u2019c", "ab\u2019c")))
 	require.Equal(t, "0.67", sf(s.Compare("ab\u2019d", "ab\u2019c")))
@@ -144,6 +152,8 @@ func TestSorensenDice(t *testing.T) {
 	require.Equal(t, "0.60", sf(s.Compare("night", "ALRIGHT")))
 	s.NgramSize = 3
 	require.Equal(t, "0.50", sf(s.Compare("night", "alright")))
+	require.Equal(t, "1.00", sf(s.Compare("no", "NO")))
+	require.Equal(t, "0.00", sf(s.Compare("no", "on")))
 }
 
 func TestMatchMismatch(t *testing.T) {
