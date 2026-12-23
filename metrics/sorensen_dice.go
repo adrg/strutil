@@ -43,9 +43,9 @@ func (m *SorensenDice) Compare(a, b string) float64 {
 		b = strings.ToLower(b)
 	}
 
-	// Check if both terms are empty.
-	runesA, runesB := []rune(a), []rune(b)
-	if len(runesA) == 0 && len(runesB) == 0 {
+	// Equal terms are always a full match, even if they are empty or shorter
+	// than the n-gram size and have no n-grams to compare.
+	if a == b {
 		return 1
 	}
 
@@ -55,7 +55,7 @@ func (m *SorensenDice) Compare(a, b string) float64 {
 	}
 
 	// Calculate n-gram intersection and union.
-	_, common, totalA, totalB := ngram.Intersection(runesA, runesB, size)
+	_, common, totalA, totalB := ngram.Intersection([]rune(a), []rune(b), size)
 
 	total := totalA + totalB
 	if total == 0 {
