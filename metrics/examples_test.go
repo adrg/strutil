@@ -55,7 +55,7 @@ func ExampleLevenshtein() {
 	// Output:
 	// (book, brick) similarity: 0.40
 	// (book, brick) distance: 3
-	// (HELLO, jello) similarity: 0.60
+	// (HELLO, jello) similarity: 0.80
 	// (HELLO, jello) distance: 2
 }
 

@@ -25,27 +25,27 @@ func TestLevenshteinCustomCostWeights(t *testing.T) {
 		// "x" -> "abcx" needs 3 insertions; with InsertCost=10 the true minimum
 		// is 30. Pre-fix adrg returned 3, which is less than the cost of a SINGLE
 		// insert (10) -> logically impossible under cost-weighted semantics.
-		// Compare = 1 - dist/maxLen; with dist=30, maxLen=4 -> 1 - 7.5 = -6.50
-		// (Compare can go negative with non-unit costs; pre-fix it wrongly read 0.25).
-		{"smoking_gun_insert_x_abcx", "x", "abcx", 10, 1, 1, 30, "-6.50"},
-		{"insert_x_abcx_cost7", "x", "abcx", 7, 1, 1, 21, "-4.25"},
+		// Compare normalizes by the max possible weighted distance (here 31 =
+		// 3*InsertCost + 1*ReplaceCost), so it stays in [0, 1]: 1 - 30/31 = 0.03.
+		{"smoking_gun_insert_x_abcx", "x", "abcx", 10, 1, 1, 30, "0.03"},
+		{"insert_x_abcx_cost7", "x", "abcx", 7, 1, 1, 21, "0.05"},
 
 		// mirror: heavy delete cost
-		{"delete_abcx_x_cost10", "abcx", "x", 1, 10, 1, 30, "-6.50"},
-		{"delete_abcx_x_cost7", "abcx", "x", 1, 7, 1, 21, "-4.25"},
+		{"delete_abcx_x_cost10", "abcx", "x", 1, 10, 1, 30, "0.03"},
+		{"delete_abcx_x_cost7", "abcx", "x", 1, 7, 1, 21, "0.05"},
 
 		// pure-insert / pure-delete paths
-		{"insert_a_abcde_cost7", "a", "abcde", 7, 1, 1, 28, "-4.60"},
-		{"delete_abcde_a_cost7", "abcde", "a", 1, 7, 1, 28, "-4.60"},
+		{"insert_a_abcde_cost7", "a", "abcde", 7, 1, 1, 28, "0.03"},
+		{"delete_abcde_a_cost7", "abcde", "a", 1, 7, 1, 28, "0.03"},
 
-		// mixed-cost classic edit-distance examples (Compare skipped where
-		// 1 - dist/maxLen does not round to an exact 2-decimal value).
-		{"kitten_sitting_235", "kitten", "sitting", 2, 3, 5, 12, ""},
-		{"sitting_kitten_235", "sitting", "kitten", 2, 3, 5, 13, ""},
-		{"flaw_lawn_448", "flaw", "lawn", 4, 4, 8, 8, "-1.00"},
-		{"intention_execution_224", "intention", "execution", 2, 2, 4, 16, ""},
-		{"GGACT_GAGCG_325", "GGACT", "GAGCG", 3, 2, 5, 10, "-1.00"},
-		{"book_back_223", "book", "back", 2, 2, 3, 6, "-0.50"},
+		// mixed-cost classic edit-distance examples. Compare normalizes by
+		// the max possible weighted distance, not the rune count.
+		{"kitten_sitting_235", "kitten", "sitting", 2, 3, 5, 12, "0.62"},
+		{"sitting_kitten_235", "sitting", "kitten", 2, 3, 5, 13, "0.61"},
+		{"flaw_lawn_448", "flaw", "lawn", 4, 4, 8, 8, "0.75"},
+		{"intention_execution_224", "intention", "execution", 2, 2, 4, 16, "0.56"},
+		{"GGACT_GAGCG_325", "GGACT", "GAGCG", 3, 2, 5, 10, "0.60"},
+		{"book_back_223", "book", "back", 2, 2, 3, 6, "0.50"},
 	}
 	for _, c := range cases {
 		c := c
@@ -114,13 +114,11 @@ func TestLevenshteinEmptyStringFastPaths(t *testing.T) {
 	l2.ReplaceCost = 1
 	require.Equal(t, 15, l2.Distance("abc", ""))
 
-	// Compare with empty string. distance("", "abc") = InsertCost*3 = 15,
-	// maxLen = 3, so Compare = 1 - 15/3 = -4.00 (negative with non-unit costs).
-	// (Compare("","") is NaN = 0/0, an unrelated pre-existing edge case, not
-	// asserted here.)
+	// Compare with empty string. distance("", "abc") = InsertCost*3 = 15 and
+	// the max possible distance is the same 15, so Compare = 0.00.
 	l3 := metrics.NewLevenshtein()
 	l3.InsertCost = 5
-	require.Equal(t, "-4.00", sf(l3.Compare("", "abc")))
+	require.Equal(t, "0.00", sf(l3.Compare("", "abc")))
 }
 
 // TestLevenshteinCostBoundSmokingGun is the explicit cost-bound assertion:

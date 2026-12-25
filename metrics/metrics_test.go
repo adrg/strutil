@@ -86,10 +86,14 @@ func TestLevenshtein(t *testing.T) {
 	l.CaseSensitive = false
 	require.Equal(t, "0.80", sf(l.Compare("hello", "jello")))
 	l.ReplaceCost = 2
-	require.Equal(t, "0.60", sf(l.Compare("hello", "JELLO")))
+	// With ReplaceCost=2 the normalization bound for length-5 strings is the
+	// cheaper of 5 substitutions (10) and delete-all + insert-all (10), so
+	// distance 2 gives 1 - 2/10 = 0.80.
+	require.Equal(t, "0.80", sf(l.Compare("hello", "JELLO")))
 	require.Equal(t, "1.00", sf(l.Compare("ab\u2019c", "ab\u2019c")))
-	require.Equal(t, "0.50", sf(l.Compare("ab\u2019d", "ab\u2019c")))
-	require.Equal(t, "0.50", sf(l.Compare("ab\u2018c", "ab\u2019c")))
+	// Length-4 strings: bound is 8 (4 subs vs 4 del + 4 ins), distance 2 -> 0.75.
+	require.Equal(t, "0.75", sf(l.Compare("ab\u2019d", "ab\u2019c")))
+	require.Equal(t, "0.75", sf(l.Compare("ab\u2018c", "ab\u2019c")))
 }
 
 func TestOperlapCoefficient(t *testing.T) {
