@@ -96,7 +96,7 @@ lev.ReplaceCost = 2
 lev.DeleteCost = 1
 
 similarity := strutil.Similarity("make", "Cake", lev)
-fmt.Printf("%.2f\n", similarity) // Output: 0.50
+fmt.Printf("%.2f\n", similarity) // Output: 0.75
 ```
 
 Calculate distance.
