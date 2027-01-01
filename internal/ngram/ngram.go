@@ -74,28 +74,28 @@ func Intersection(a, b []rune, size int) (map[string]int, int, int, int) {
 	// Use an n-gram size of 1 if the provided size is invalid.
 	size = mathutil.Max(size, 1)
 
-	// Compute the n-grams of the first term.
-	ngramsA, totalA := Map(a, size)
+	totalA, totalB := Count(a, size), Count(b, size)
+	if totalA == 0 || totalB == 0 {
+		return map[string]int{}, 0, totalA, totalB
+	}
 
-	// Calculate n-gram intersection with the second term.
-	limit := len(b) - (size - 1)
-	commonNgrams := make(map[string]int, mathutil.Max(limit, 0))
+	// Index the shorter term, keeping the totals in the caller's order.
+	if totalA > totalB {
+		a, b = b, a
+	}
+	remaining, total := Map(a, size)
+	commonNgrams := make(map[string]int, len(remaining))
 
-	var totalB, intersection int
-	for i := 0; i < limit; i++ {
+	var intersection int
+	for i := 0; i <= len(b)-size; i++ {
 		ngram := string(b[i : i+size])
-		totalB++
-
-		if count, ok := ngramsA[ngram]; ok && count > 0 {
-			// Decrease frequency of n-gram found in the first term each time
-			// a successful match is found.
+		if count := remaining[ngram]; count > 0 {
+			remaining[ngram] = count - 1
+			commonNgrams[ngram]++
 			intersection++
-			ngramsA[ngram] = count - 1
-
-			// Update common n-grams map with the matched n-gram and its
-			// frequency.
-			count = commonNgrams[ngram]
-			commonNgrams[ngram] = count + 1
+			if intersection == total {
+				break
+			}
 		}
 	}
 

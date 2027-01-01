@@ -1,6 +1,7 @@
 package ngram_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/adrg/strutil/internal/ngram"
@@ -214,6 +215,24 @@ func TestNgramIntersection(t *testing.T) {
 			expMap: map[string]int{},
 		},
 		{
+			a:         []rune("猫猫猫"),
+			b:         []rune("猫猫猫猫犬"),
+			size:      2,
+			expMap:    map[string]int{"猫猫": 2},
+			expTotal:  2,
+			expTotalA: 2,
+			expTotalB: 4,
+		},
+		{
+			a:         []rune("猫猫猫猫犬"),
+			b:         []rune("猫猫猫"),
+			size:      2,
+			expMap:    map[string]int{"猫猫": 2},
+			expTotal:  2,
+			expTotalA: 4,
+			expTotalB: 2,
+		},
+		{
 			a:         []rune("ababbaa"),
 			b:         []rune("aabbaa"),
 			size:      -1,
@@ -329,6 +348,28 @@ func TestNgramIntersection(t *testing.T) {
 		require.Equal(t, input.expTotal, actTotal)
 		require.Equal(t, input.expTotalA, actTotalA)
 		require.Equal(t, input.expTotalB, actTotalB)
+	}
+}
+
+func BenchmarkNgramIntersection(b *testing.B) {
+	short := []rune("banana")
+	long := []rune(strings.Repeat("banana ", 512))
+	for _, tc := range []struct {
+		name string
+		a, b []rune
+	}{
+		{"Short", short, []rune("bandana")},
+		{"ShortLong", short, long},
+		{"LongShort", long, short},
+		{"Disjoint", []rune("coffee"), long},
+		{"EqualLength", long, []rune(strings.Repeat("bandana", 512))},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for i := 0; i < b.N; i++ {
+				ngram.Intersection(tc.a, tc.b, 2)
+			}
+		})
 	}
 }
 
