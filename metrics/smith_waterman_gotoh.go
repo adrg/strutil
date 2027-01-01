@@ -77,8 +77,12 @@ func (m *SmithWatermanGotoh) Compare(a, b string) float64 {
 		}
 	}
 
-	// Calculate max distance.
-	maxDistance := mathutil.Minf(float64(lenA), float64(lenB)) * mathutil.Maxf(subst.Max(), gap)
+	// No local alignment can score above zero with these scores.
+	maxScore := mathutil.Maxf(subst.Max(), gap)
+	if maxScore <= 0 {
+		return 0
+	}
+	maxDistance := mathutil.Minf(float64(lenA), float64(lenB)) * maxScore
 
 	// Calculate distance.
 	v0 := make([]float64, lenB)
